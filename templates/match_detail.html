@@ -1,0 +1,521 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row fade-in">
+    <!-- Scoreboard Header -->
+    <div class="col-12 mb-4">
+        <div class="card p-4 border-neon">
+            <div class="row align-items-center">
+                <!-- Team A Stats -->
+                <div class="col-md-5 text-center {% if batting_team == match.team_a %}text-white{% else %}text-muted{% endif %}">
+                     {% if match.team_a.logo %}
+                         <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" class="img-fluid mb-2" style="max-height: 80px; width: auto; object-fit: contain;">
+                     {% endif %}
+                     <h2 class="fw-bold">{{ match.team_a.name }}</h2>
+                     <h1 class="display-4 fw-bold text-neon">{{ scorecard.team_a_runs }}/{{ scorecard.team_a_wickets }}</h1>
+                     {% if batting_team == match.team_a %}
+                        <p class="text-neon small">Overs: {{ overs_display }} <span class="text-white-50">({{ total_legal_balls }} Balls)</span></p>
+                     {% else %}
+                        <p class="small">Overs: {{ scorecard.team_a_overs|default:"-" }}</p>
+                     {% endif %}
+                </div>
+                
+                <!-- Match Info / VS -->
+                <div class="col-md-2 text-center">
+                    {% if match.status == 'Live' %}
+                        <span class="badge bg-danger rounded-pill px-3 py-2 mb-2">LIVE</span>
+                    {% else %}
+                        <span class="badge bg-success rounded-pill px-3 py-2 mb-2">{{ match.status }}</span>
+                    {% endif %}
+                    
+                    {% if target %}
+                        <div class="mt-2">
+                            <p class="text-white fw-bold mb-0" style="font-size: 0.9rem;">TARGET: {{ target }}</p>
+                            <p class="text-muted small mb-0">Need {{ runs_needed }} runs in {{ balls_remaining }} balls</p>
+                        </div>
+                    {% else %}
+                         <p class="text-muted small mt-2">1st Innings</p>
+                    {% endif %}
+                    
+                    <div class="text-muted small mt-2">RR: {{ run_rate }} <br>Vs</div>
+                    
+                    <div class="mt-2">
+                         <a href="{% url 'delete_match' match.id %}" 
+                            class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                            onclick="return confirm('Are you sure you want to delete this match? This action cannot be undone.');">
+                             <i class="bi bi-trash me-1"></i> Delete Match
+                         </a>
+                    </div>
+                </div>
+                
+                <!-- Team B Stats -->
+                <div class="col-md-5 text-center {% if batting_team == match.team_b %}text-white{% else %}text-muted{% endif %}">
+                     {% if match.team_b.logo %}
+                         <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" class="img-fluid mb-2" style="max-height: 80px; width: auto; object-fit: contain;">
+                     {% endif %}
+                    <h2 class="fw-bold">{{ match.team_b.name }}</h2>
+                    <h1 class="display-4 fw-bold text-neon">{{ scorecard.team_b_runs }}/{{ scorecard.team_b_wickets }}</h1>
+                     {% if batting_team == match.team_b %}
+                        <p class="text-neon small">Overs: {{ overs_display }} <span class="text-white-50">({{ total_legal_balls }} Balls)</span></p>
+                     {% else %}
+                        <p class="small">Overs: {{ scorecard.team_b_overs|default:"-" }}</p>
+                     {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Area -->
+    <div class="col-lg-8">
+        
+        <!-- Live Stream -->
+        {% if match.youtube_embed_url %}
+        <div class="card bg-black mb-4 border-neon shadow-lg overflow-hidden">
+            <div class="ratio ratio-16x9">
+                <iframe 
+                    src="{{ match.youtube_embed_url }}?autoplay=1" 
+                    title="Live Stream" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <div class="card-footer bg-transparent border-top border-secondary py-2">
+                <small class="text-danger fw-bold text-uppercase blink-animation">● Live Telecast</small>
+            </div>
+        </div>
+        {% endif %}
+
+        
+        <!-- Live Action Controls -->
+        {% if match.status != 'Completed' %}
+        <div class="card p-4 mb-4">
+            <h5 class="text-uppercase text-neon-green mb-3">Control Center</h5>
+            
+            {% if not scorecard.current_striker or not scorecard.current_non_striker %}
+                <!-- Select Batsmen -->
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="select_batsmen">
+                    <div class="col-md-6">
+                        <label class="form-label">Striker</label>
+                        <select name="striker" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="" selected disabled>Select Striker...</option>
+                            {% for player in batting_players %}
+                                <option value="{{ player.id }}">{{ player.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Non-Striker</label>
+                        <select name="non_striker" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="" selected disabled>Select Non-Striker...</option>
+                            {% for player in batting_players %}
+                                <option value="{{ player.id }}">{{ player.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary w-100">Set Batsmen</button>
+                    </div>
+                </form>
+
+            {% elif not current_over %}
+                <!-- Select Bowler -->
+                <div class="text-center py-4">
+                    <h3 class="fw-bold mb-3">End of Over / New Over</h3>
+                    <form method="post" class="row justify-content-center">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="select_bowler">
+                         <div class="col-md-6 mb-3">
+                            <label class="form-label">Select Next Bowler</label>
+                            <select name="bowler" class="form-select bg-dark text-white border-secondary">
+                                {% for player in bowling_players %}
+                                    {% if player != scorecard.current_bowler %}
+                                      <option value="{{ player.id }}">{{ player.name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-neon w-50">Start New Over</button>
+                        </div>
+                    </form>
+                </div>
+
+            {% else %}
+                <!-- Ball Inputs -->
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="record_ball">
+                    
+                    <div class="d-flex justify-content-between mb-3 flex-wrap">
+                        <button type="submit" name="runs" value="0" class="btn btn-dark border-secondary rounded-circle" style="width: 50px; height: 50px;">0</button>
+                        <button type="submit" name="runs" value="1" class="btn btn-dark border-secondary rounded-circle" style="width: 50px; height: 50px;">1</button>
+                        <button type="submit" name="runs" value="2" class="btn btn-dark border-secondary rounded-circle" style="width: 50px; height: 50px;">2</button>
+                        <button type="submit" name="runs" value="3" class="btn btn-dark border-secondary rounded-circle" style="width: 50px; height: 50px;">3</button>
+                        <button type="submit" name="runs" value="4" class="btn btn-warning fw-bold rounded-circle text-dark" style="width: 50px; height: 50px;">4</button>
+                        <button type="submit" name="runs" value="6" class="btn btn-danger fw-bold rounded-circle" style="width: 50px; height: 50px;">6</button>
+                    </div>
+                    
+                    <div class="row g-2">
+                        <div class="col-4">
+                             <select name="ball_type" class="form-select bg-dark text-white border-secondary">
+                                <option value="normal">Fair Delivery</option>
+                                <option value="wide">Wide Ball (+1)</option>
+                                <option value="no_ball">No Ball (+1)</option>
+                             </select>
+                        </div>
+                         <div class="col-4">
+                            <div class="form-check pt-2">
+                                <input class="form-check-input" type="checkbox" name="is_wicket" id="wicketCheck">
+                                <label class="form-check-label text-danger fw-bold" for="wicketCheck">WICKET!</label>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <select name="wicket_type" class="form-select bg-dark text-white border-secondary">
+                                <option value="">Method...</option>
+                                <option value="Bowled">Bowled</option>
+                                <option value="Caught">Caught</option>
+                                <option value="LBW">LBW</option>
+                                <option value="Run Out">Run Out</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-success w-100 fw-bold">SUBMIT BALL</button>
+                        </div>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="card p-4 mb-4 text-center bg-dark border-success">
+            <h2 class="text-success text-uppercase fw-bold">Match Completed</h2>
+            <p class="text-muted">The match has ended. Check the scoreboard for details.</p>
+        </div>
+        {% endif %}
+
+        
+        <!-- Current Over History -->
+        {% if current_over %}
+            <div class="card p-3">
+                <h6 class="text-muted text-uppercase">This Over</h6>
+                <div class="d-flex gap-2">
+                    {% for ball in current_over.balls.all %}
+                        {% if ball.is_wicket %}
+                            <span class="badge bg-danger rounded-circle p-2" style="width: 30px; height: 30px; display: flex; align-items:center; justify-content:center;">W</span>
+                        {% elif ball.is_wide %}
+                            <span class="badge bg-secondary rounded-circle p-2" style="width: 30px; height: 30px; display: flex; align-items:center; justify-content:center;">wd</span>
+                        {% elif ball.runs == 4 %}
+                            <span class="badge bg-primary rounded-circle p-2" style="width: 30px; height: 30px; display: flex; align-items:center; justify-content:center;">4</span>
+                        {% elif ball.runs == 6 %}
+                            <span class="badge bg-warning text-dark rounded-circle p-2" style="width: 30px; height: 30px; display: flex; align-items:center; justify-content:center;">6</span>
+                        {% else %}
+                            <span class="badge bg-dark border border-secondary rounded-circle p-2" style="width: 30px; height: 30px; display: flex; align-items:center; justify-content:center;">{{ ball.runs }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-lg-4">
+        <!-- Batsmen Card -->
+        <div class="card p-3 mb-3">
+            <h6 class="text-muted text-uppercase">Batting</h6>
+            <div class="list-group list-group-flush bg-transparent">
+                {% if scorecard.current_striker %}
+                <div class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <span class="text-neon me-2">➤</span>
+                        <div>
+                            <h5 class="m-0 fw-bold">{{ scorecard.current_striker.name }}*</h5>
+                            <small class="text-muted">Striker</small>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <h4 class="m-0 text-neon">{{ scorecard.current_striker.match_runs }} <span class="text-muted small">({{ scorecard.current_striker.match_balls_faced }})</span></h4>
+                        <small class="text-muted" style="font-size: 0.7rem;">4s: {{ scorecard.current_striker.fours }} | 6s: {{ scorecard.current_striker.sixes }}</small>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if scorecard.current_non_striker %}
+                <div class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                         {% if not scorecard.current_striker %}
+                         <span class="text-neon me-2">➤</span>
+                         {% endif %}
+                        <div>
+                            <h5 class="m-0 text-muted-light">{{ scorecard.current_non_striker.name }}</h5>
+                            <small class="text-muted">Non-Striker</small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            </div>
+        </div>
+
+        <!-- START: Professional Scorecard Tables -->
+        <div class="row">
+            <div class="col-12">
+            
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-pills mb-3" id="scorecardTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="btn btn-sm btn-outline-neon active me-2" id="innings1-tab" data-bs-toggle="pill" data-bs-target="#innings1" type="button" role="tab" aria-controls="innings1" aria-selected="true">
+                            {{ match.team_a.name }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                         <!-- Disable 2nd innings tab if match hasn't started or no runs? No, let users see squad maybe -->
+                        <button class="btn btn-sm btn-outline-neon" id="innings2-tab" data-bs-toggle="pill" data-bs-target="#innings2" type="button" role="tab" aria-controls="innings2" aria-selected="false">
+                            {{ match.team_b.name }}
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="scorecardContent">
+                    
+                    <!-- Team A Innings (Team A Batting / Team B Bowling) -->
+                    <div class="tab-pane fade show active" id="innings1" role="tabpanel" aria-labelledby="innings1-tab">
+                        
+                         <!-- Batting Table: Team A -->
+                        <div class="card bg-dark border-secondary mb-4">
+                            <div class="card-header bg-black border-bottom border-secondary">
+                                <h6 class="text-white text-uppercase m-0">Batting - {{ match.team_a.name }}</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover mb-0" style="border-color: #333;">
+                                    <thead>
+                                        <tr class="text-muted small">
+                                            <th class="w-50">Batter</th>
+                                            <th class="text-end">R</th>
+                                            <th class="text-end">B</th>
+                                            <th class="text-end">4s</th>
+                                            <th class="text-end">6s</th>
+                                            <th class="text-end">S/R</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for p in team_a_players_stats %}
+                                        <tr class="align-middle">
+                                            <td>
+                                                <div class="fw-bold text-neon-blue">{{ p.name }}</div>
+                                                <div class="small text-muted fst-italic">{{ p.dismissal_text }}</div>
+                                            </td>
+                                            <td class="text-end fw-bold">{{ p.match_runs }}</td>
+                                            <td class="text-end text-muted">{{ p.match_balls_faced }}</td>
+                                            <td class="text-end text-muted">{{ p.fours }}</td>
+                                            <td class="text-end text-muted">{{ p.sixes }}</td>
+                                            <td class="text-end text-muted">{{ p.strike_rate }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        <!-- Extras -->
+                                         <tr class="border-top border-secondary">
+                                            <td class="fw-bold text-muted">Extras</td>
+                                            <td class="text-end fw-bold">{{ extras_conceded_by_b }}</td>
+                                            <td colspan="4" class="text-muted small text-end fst-italic">(w, nb, etc.)</td>
+                                        </tr>
+                                         <!-- Total -->
+                                         <tr class="bg-black">
+                                            <td class="fw-bold text-uppercase text-white">Total</td>
+                                            <td class="text-end fw-bold text-neon h5 m-0">
+                                                 {{ scorecard.team_a_runs }}/{{ scorecard.team_a_wickets }}
+                                            </td>
+                                            <td colspan="4" class="text-end text-muted small">
+                                                 ({{ scorecard.team_a_overs }} ov)
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                         <!-- Bowling Table: Team B (Bowling against A) -->
+                         <div class="card bg-dark border-secondary">
+                             <div class="card-header bg-black border-bottom border-secondary">
+                                <h6 class="text-white text-uppercase m-0">Bowling - {{ match.team_b.name }}</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover mb-0" style="border-color: #333;">
+                                    <thead>
+                                        <tr class="text-muted small">
+                                            <th class="w-50">Bowler</th>
+                                            <th class="text-end">O</th>
+                                            <th class="text-end">M</th>
+                                            <th class="text-end">R</th>
+                                            <th class="text-end">W</th>
+                                            <th class="text-end">Econ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for p in team_b_players_stats %}
+                                            {% if p.overs_bowled_display != "0.0" %}
+                                            <tr class="align-middle">
+                                                <td><div class="fw-bold text-white">{{ p.name }}</div></td>
+                                                <td class="text-end">{{ p.overs_bowled_display }}</td>
+                                                <td class="text-end text-muted">0</td>
+                                                <td class="text-end">{{ p.runs_conceded }}</td>
+                                                <td class="text-end fw-bold text-info">{{ p.wickets }}</td>
+                                                <td class="text-end text-muted">{{ p.economy }}</td>
+                                            </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team B Innings (Team B Batting / Team A Bowling) -->
+                    <div class="tab-pane fade" id="innings2" role="tabpanel" aria-labelledby="innings2-tab">
+                         
+                        <!-- Batting Table: Team B -->
+                         <div class="card bg-dark border-secondary mb-4">
+                            <div class="card-header bg-black border-bottom border-secondary">
+                                <h6 class="text-white text-uppercase m-0">Batting - {{ match.team_b.name }}</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover mb-0" style="border-color: #333;">
+                                    <thead>
+                                        <tr class="text-muted small">
+                                            <th class="w-50">Batter</th>
+                                            <th class="text-end">R</th>
+                                            <th class="text-end">B</th>
+                                            <th class="text-end">4s</th>
+                                            <th class="text-end">6s</th>
+                                            <th class="text-end">S/R</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for p in team_b_players_stats %}
+                                        <tr class="align-middle">
+                                            <td>
+                                                <div class="fw-bold text-neon-blue">{{ p.name }}</div>
+                                                <div class="small text-muted fst-italic">{{ p.dismissal_text }}</div>
+                                            </td>
+                                            <td class="text-end fw-bold">{{ p.match_runs }}</td>
+                                            <td class="text-end text-muted">{{ p.match_balls_faced }}</td>
+                                            <td class="text-end text-muted">{{ p.fours }}</td>
+                                            <td class="text-end text-muted">{{ p.sixes }}</td>
+                                            <td class="text-end text-muted">{{ p.strike_rate }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                          <!-- Extras -->
+                                         <tr class="border-top border-secondary">
+                                            <td class="fw-bold text-muted">Extras</td>
+                                            <td class="text-end fw-bold">{{ extras_conceded_by_a }}</td>
+                                            <td colspan="4" class="text-muted small text-end fst-italic">(w, nb, etc.)</td>
+                                        </tr>
+                                         <!-- Total -->
+                                         <tr class="bg-black">
+                                            <td class="fw-bold text-uppercase text-white">Total</td>
+                                            <td class="text-end fw-bold text-neon h5 m-0">
+                                                 {{ scorecard.team_b_runs }}/{{ scorecard.team_b_wickets }}
+                                            </td>
+                                            <td colspan="4" class="text-end text-muted small">
+                                                 ({{ scorecard.team_b_overs }} ov)
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Bowling Table: Team A (Bowling against B) -->
+                        <div class="card bg-dark border-secondary">
+                             <div class="card-header bg-black border-bottom border-secondary">
+                                <h6 class="text-white text-uppercase m-0">Bowling - {{ match.team_a.name }}</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover mb-0" style="border-color: #333;">
+                                    <thead>
+                                        <tr class="text-muted small">
+                                            <th class="w-50">Bowler</th>
+                                            <th class="text-end">O</th>
+                                            <th class="text-end">M</th>
+                                            <th class="text-end">R</th>
+                                            <th class="text-end">W</th>
+                                            <th class="text-end">Econ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for p in team_a_players_stats %}
+                                            {% if p.overs_bowled_display != "0.0" %}
+                                            <tr class="align-middle">
+                                                <td><div class="fw-bold text-white">{{ p.name }}</div></td>
+                                                <td class="text-end">{{ p.overs_bowled_display }}</td>
+                                                <td class="text-end text-muted">0</td>
+                                                <td class="text-end">{{ p.runs_conceded }}</td>
+                                                <td class="text-end fw-bold text-info">{{ p.wickets }}</td>
+                                                <td class="text-end text-muted">{{ p.economy }}</td>
+                                            </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                
+            </div>
+        </div>
+        <!-- END: Professional Scorecard Tables -->
+
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const strikerSelect = document.querySelector('select[name="striker"]');
+        const nonStrikerSelect = document.querySelector('select[name="non_striker"]');
+
+        if (strikerSelect && nonStrikerSelect) {
+            function updateOptions() {
+                const strikerVal = strikerSelect.value;
+                const nonStrikerVal = nonStrikerSelect.value;
+
+                // Handle Striker Selection -> Update Non-Striker Options
+                Array.from(nonStrikerSelect.options).forEach(opt => {
+                    if (opt.value && opt.value === strikerVal) {
+                        opt.disabled = true;
+                        // Visual feedback (optional styling)
+                        opt.style.color = '#6c757d'; 
+                    } else {
+                        opt.disabled = false;
+                        opt.style.color = ''; 
+                    }
+                });
+
+                // Handle Non-Striker Selection -> Update Striker Options
+                Array.from(strikerSelect.options).forEach(opt => {
+                    if (opt.value && opt.value === nonStrikerVal) {
+                        opt.disabled = true;
+                        opt.style.color = '#6c757d'; 
+                    } else {
+                        opt.disabled = false;
+                         opt.style.color = ''; 
+                    }
+                });
+            }
+
+            strikerSelect.addEventListener('change', updateOptions);
+            nonStrikerSelect.addEventListener('change', updateOptions);
+            
+            // Run on load just in case (though with default "Select..." it matters less initially)
+            updateOptions();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,307 @@
+:root {
+    /* DEFAULT DARK THEME */
+    --primary-color: #1a0b2e;
+    /* Deep purple background */
+    --secondary-color: #11051b;
+    /* Darker purple */
+    --accent-color: #ff007a;
+    /* Neon Pink */
+    --accent-color-2: #00e5ff;
+    /* Neon Cyan */
+    --text-color: #ffffff;
+    --text-muted: #ffff00;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --navbar-bg: rgba(20, 10, 30, 0.85);
+    --table-header-bg: #000000;
+    --table-row-hover: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="light"] {
+    --primary-color: #f0f2f5;
+    /* Light Gray */
+    --secondary-color: #ffffff;
+    /* White */
+    --accent-color: #a5004d;
+    /* Darker Pink -> Maroonish Pink */
+    --accent-color-2: #006652;
+    /* Darker Teal */
+    --text-color: #800000;
+    /* MAROON */
+    --text-muted: #a05a5a;
+    /* Lighter Maroon */
+    --card-bg: #ffffff;
+    --glass-border: rgba(128, 0, 0, 0.1);
+    --navbar-bg: rgba(255, 255, 255, 0.95);
+    --table-header-bg: #ffe6e6;
+    /* Light pink/maroon tint */
+    --table-row-hover: rgba(128, 0, 0, 0.05);
+}
+
+/* Light Theme Overrides for Bootstrap Classes */
+[data-theme="light"] .text-white {
+    color: #800000 !important;
+    /* Maroon */
+}
+
+[data-theme="light"] .bg-dark {
+    background-color: #ffffff !important;
+    border: 1px solid #ffcccc;
+}
+
+[data-theme="light"] .bg-black {
+    background-color: #ffe6e6 !important;
+    color: #800000 !important;
+}
+
+[data-theme="light"] .text-muted {
+    color: #a05a5a !important;
+}
+
+[data-theme="light"] .table-dark {
+    color: #800000;
+    background-color: #ffffff;
+    --bs-table-bg: #ffffff;
+    --bs-table-striped-bg: #fff0f0;
+    --bs-table-striped-color: #800000;
+    --bs-table-active-bg: #ffe6e6;
+    --bs-table-active-color: #800000;
+    --bs-table-hover-bg: #fff5f5;
+    --bs-table-hover-color: #800000;
+    border-color: #ffcccc;
+}
+
+[data-theme="light"] .table-dark th,
+[data-theme="light"] .table-dark td,
+[data-theme="light"] .table-dark thead th,
+[data-theme="light"] .table-dark tbody+tbody {
+    border-color: #ffcccc;
+    color: #800000;
+}
+
+[data-theme="light"] .form-control,
+[data-theme="light"] .form-select {
+    background-color: #fff !important;
+    color: #800000 !important;
+    border: 1px solid #ffb3b3 !important;
+}
+
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6,
+[data-theme="light"] p,
+[data-theme="light"] span,
+[data-theme="light"] div {
+    color: #800000;
+    /* Force MAROON text */
+}
+
+/* Re-apply colored accents selectively if needed, or keeping them simple */
+[data-theme="light"] .text-neon {
+    color: #800000 !important;
+    font-weight: 800;
+    /* Bold to pop */
+    text-shadow: none !important;
+}
+
+[data-theme="light"] .text-muted {
+    color: #a05a5a !important;
+}
+
+[data-theme="light"] .text-white {
+    color: #800000 !important;
+}
+
+/* Navbar overrides for Light Theme */
+[data-theme="light"] .navbar-dark .navbar-nav .nav-link {
+    color: #800000 !important;
+}
+
+[data-theme="light"] .navbar-dark .navbar-nav .nav-link:hover,
+[data-theme="light"] .navbar-dark .navbar-nav .nav-link.active {
+    color: #a5004d !important; /* Brighter maroon/pink for active/hover */
+}
+
+[data-theme="light"] .navbar-dark .navbar-brand {
+    color: #800000 !important;
+}
+
+[data-theme="light"] .navbar-dark .navbar-toggler {
+    border-color: #800000 !important;
+}
+
+[data-theme="light"] .navbar-dark .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(128, 0, 0, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="light"] .text-white-50 {
+    color: rgba(128, 0, 0, 0.6) !important;
+}
+
+[data-theme="light"] .btn-outline-light {
+    color: #800000 !important;
+    border-color: #800000 !important;
+}
+
+[data-theme="light"] .btn-outline-light:hover,
+[data-theme="light"] .btn-outline-light.active,
+[data-theme="light"] .show > .btn-outline-light.dropdown-toggle {
+    background-color: #800000 !important;
+    color: #ffffff !important;
+    border-color: #800000 !important;
+}
+
+body {
+    background: radial-gradient(circle at top, var(--primary-color), var(--secondary-color));
+    background-attachment: fixed;
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-color);
+    min-height: 100vh;
+}
+
+/* Glassmorphism */
+.bg-glass {
+    background: var(--navbar-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    backdrop-filter: blur(5px);
+    color: var(--text-color);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+    border-color: var(--accent-color);
+}
+
+/* Typography & Accents */
+.text-neon {
+    color: var(--accent-color);
+    text-shadow: 0 0 10px rgba(255, 0, 122, 0.5);
+}
+
+.text-neon-green {
+    color: var(--accent-color-2);
+    text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+}
+
+.text-muted-light {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Ensure text-muted uses our readable variable in dark mode */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--accent-color-2) !important;
+}
+
+/* Ensure active nav link is bright white in dark mode ONLY */
+:root:not([data-theme="light"]) .nav-link.active {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* Custom Buttons */
+.btn-primary {
+    background: linear-gradient(45deg, var(--accent-color), #ff5e00);
+    border: none;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #ff5e00, var(--accent-color));
+    box-shadow: 0 0 15px var(--accent-color);
+}
+
+.btn-outline-neon {
+    border: 2px solid var(--accent-color-2);
+    color: var(--accent-color-2);
+    border-radius: 50px;
+    font-weight: 600;
+}
+
+.btn-outline-neon:hover {
+    background: var(--accent-color-2);
+    color: black;
+    box-shadow: 0 0 15px var(--accent-color-2);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+/* Scorboard Specifics */
+.score-box {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid var(--accent-color-2);
+}
+
+.big-score {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    background: -webkit-linear-gradient(var(--text-color), var(--text-muted));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .big-score {
+    background: none;
+    -webkit-text-fill-color: #800000;
+    color: #800000;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.blink-animation {
+    animation: blink 1.5s infinite;
+}

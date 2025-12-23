@@ -1,0 +1,430 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<div class="row fade-in">
+  <!-- Hero Section / Live Match -->
+  <div class="col-12 mb-5">
+    <h2
+      class="text-uppercase fw-bold mb-4 border-start border-4 border-danger ps-3"
+    >
+      Live Action
+    </h2>
+    {% if live_matches %} {% for match in live_matches %}
+    <div class="card p-4 mb-3 border-danger">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="text-center">
+          {% if match.team_a.logo %}
+          <img
+            src="{{ match.team_a.logo.url }}"
+            alt="{{ match.team_a.name }}"
+            class="rounded-circle mb-2"
+            style="width: 80px; height: 80px; object-fit: cover"
+          />
+          {% else %}
+          <div
+            class="rounded-circle bg-secondary d-inline-block d-flex align-items-center justify-content-center"
+            style="width: 80px; height: 80px; font-size: 2rem"
+          >
+            A
+          </div>
+          {% endif %}
+          <h4 class="fw-bold">{{ match.team_a.name }}</h4>
+          <p class="lead">
+            {% if match.scorecard %} {{ match.scorecard.team_a_runs }}/{{
+            match.scorecard.team_a_wickets }}
+            <span class="text-muted fs-6"
+              >({{ match.scorecard.team_a_overs }})</span
+            >
+            {% else %} 0/0 {% endif %}
+          </p>
+        </div>
+
+        <div class="text-center">
+          <span class="badge bg-danger text-uppercase px-3 py-2 mb-2"
+            >Live</span
+          >
+          <h1 class="display-4 fw-bold text-neon">VS</h1>
+          <p class="text-muted">{{ match.overs }} Overs Match</p>
+          <a
+            href="{% url 'match_detail' match.id %}"
+            class="btn btn-outline-neon mt-2"
+            >Watch Center</a
+          >
+          <a
+            href="{% url 'edit_match' match.id %}"
+            class="btn btn-sm btn-outline-secondary mt-2"
+            ><i class="bi bi-pencil"></i
+          ></a>
+          <a
+            href="{% url 'delete_match' match.id %}"
+            class="btn btn-sm btn-outline-danger mt-2"
+            onclick="return confirm('Delete this live match?')"
+            ><i class="bi bi-trash"></i
+          ></a>
+          {% if match.live_stream_link %}
+
+          <a
+            href="{% url 'match_detail' match.id %}"
+            class="btn btn-danger btn-sm mt-2 rounded-pill fw-bold blink-animation"
+          >
+            VIDEO LIVE
+          </a>
+          {% endif %}
+        </div>
+
+        <div class="text-center">
+          {% if match.team_b.logo %}
+          <img
+            src="{{ match.team_b.logo.url }}"
+            alt="{{ match.team_b.name }}"
+            class="rounded-circle mb-2"
+            style="width: 80px; height: 80px; object-fit: cover"
+          />
+          {% else %}
+          <div
+            class="rounded-circle bg-secondary d-inline-block d-flex align-items-center justify-content-center"
+            style="width: 80px; height: 80px; font-size: 2rem"
+          >
+            B
+          </div>
+          {% endif %}
+          <h4 class="fw-bold">{{ match.team_b.name }}</h4>
+          <p class="lead">
+            {% if match.scorecard %} {{ match.scorecard.team_b_runs }}/{{
+            match.scorecard.team_b_wickets }}
+            <span class="text-muted fs-6"
+              >({{ match.scorecard.team_b_overs }})</span
+            >
+            {% else %} 0/0 {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+    {% endfor %} {% else %}
+    <div class="card p-5 text-center">
+      <h3 class="text-muted">No Live Matches Currently</h3>
+      <p>Wait for the umpire to call "Play"!</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sidebar (Stats) -->
+  <div class="col-lg-4 mb-4">
+    <h4
+      class="text-uppercase fw-bold mb-3 border-start border-4 border-info ps-3"
+    >
+      Tournament Stats
+    </h4>
+
+    <!-- Top Scorer -->
+    <div class="card p-3 mb-3">
+      <h6 class="text-muted text-uppercase mb-3">Orange Cap Holder (Runs)</h6>
+      {% if top_run_scorer %}
+      <div class="d-flex align-items-center">
+        {% if top_run_scorer.image %}
+        <img
+          src="{{ top_run_scorer.image.url }}"
+          class="rounded-circle me-3 border border-warning"
+          style="width: 60px; height: 60px; object-fit: cover"
+        />
+        {% else %}
+        <div
+          class="rounded-circle bg-secondary me-3"
+          style="width: 60px; height: 60px"
+        ></div>
+        {% endif %}
+        <div>
+          <h5 class="fw-bold m-0 text-warning">{{ top_run_scorer.name }}</h5>
+          <small class="text-muted">{{ top_run_scorer.team.name }}</small>
+        </div>
+        <div class="ms-auto">
+          <h2 class="fw-bold m-0">{{ top_run_scorer.total_runs }}</h2>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted">No runs scored yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Top Wicket Taker -->
+    <div class="card p-3">
+      <h6 class="text-muted text-uppercase mb-3">
+        Purple Cap Holder (Wickets)
+      </h6>
+      {% if top_wicket_taker %}
+      <div class="d-flex align-items-center">
+        {% if top_wicket_taker.image %}
+        <img
+          src="{{ top_wicket_taker.image.url }}"
+          class="rounded-circle me-3 border border-info"
+          style="width: 60px; height: 60px; object-fit: cover"
+        />
+        {% else %}
+        <div
+          class="rounded-circle bg-secondary me-3"
+          style="width: 60px; height: 60px"
+        ></div>
+        {% endif %}
+        <div>
+          <h5 class="fw-bold m-0 text-info">{{ top_wicket_taker.name }}</h5>
+          <small class="text-muted">{{ top_wicket_taker.team.name }}</small>
+        </div>
+        <div class="ms-auto">
+          <h2 class="fw-bold m-0">{{ top_wicket_taker.total_wickets }}</h2>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted">No wickets taken yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Left Column (Completed/Upcoming) -->
+  <div class="col-lg-8">
+    <div
+      class="d-flex justify-content-between align-items-center mb-3 border-start border-4 border-success ps-3"
+    >
+      <div class="d-flex align-items-center">
+        <img
+          src="{% static 'images/logo_placeholder.png' %}"
+          alt="App Logo"
+          width="40"
+          height="40"
+          class="rounded-circle me-2 bg-white"
+        />
+        <h4 class="text-uppercase fw-bold m-0">Match Center</h4>
+      </div>
+      {% if user.is_authenticated %}
+      <div class="dropdown">
+        <div
+          class="d-flex align-items-center cursor-pointer"
+          id="dashboardProfileDropdown"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          style="cursor: pointer"
+        >
+          <div class="text-end me-2 d-none d-sm-block">
+            <h6 class="fw-bold m-0 text-white">
+              {% if user.first_name %}{{ user.first_name }}{% else %}{{
+              user.username }}{% endif %}
+            </h6>
+            {% if user.profile.caption %}
+            <small class="text-muted d-block" style="font-size: 0.75rem"
+              >{{ user.profile.caption }}</small
+            >
+            {% endif %}
+          </div>
+          <!-- Profile Image -->
+          {% if user.profile.profile_picture %}
+          <img
+            src="{{ user.profile.profile_picture.url }}"
+            alt="{{ user.username }}"
+            width="40"
+            height="40"
+            class="rounded-circle border border-secondary bg-white object-fit-cover"
+          />
+          {% else %}
+          <img
+            src="{% static 'images/profile_placeholder.png' %}"
+            alt="Profile"
+            width="40"
+            height="40"
+            class="rounded-circle border border-secondary bg-white"
+          />
+          {% endif %}
+        </div>
+        <ul
+          class="dropdown-menu dropdown-menu-end bg-glass border-secondary mt-2 shadow"
+          aria-labelledby="dashboardProfileDropdown"
+        >
+          <li><a class="dropdown-item text-white" href="#">My Profile</a></li>
+          <li><a class="dropdown-item text-white" href="#">Settings</a></li>
+          <li><hr class="dropdown-divider bg-secondary" /></li>
+          <li>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="dropdown-item text-danger"
+                style="
+                  background: none;
+                  border: none;
+                  width: 100%;
+                  text-align: left;
+                "
+              >
+                Logout
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button
+          class="btn btn-sm btn-outline-light active me-2"
+          id="pills-upcoming-tab"
+          data-bs-toggle="pill"
+          data-bs-target="#pills-upcoming"
+          type="button"
+          role="tab"
+          aria-controls="pills-upcoming"
+          aria-selected="true"
+        >
+          Upcoming
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="btn btn-sm btn-outline-light"
+          id="pills-completed-tab"
+          data-bs-toggle="pill"
+          data-bs-target="#pills-completed"
+          type="button"
+          role="tab"
+          aria-controls="pills-completed"
+          aria-selected="false"
+        >
+          Completed
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+      <!-- Upcoming -->
+      <div
+        class="tab-pane fade show active"
+        id="pills-upcoming"
+        role="tabpanel"
+        aria-labelledby="pills-upcoming-tab"
+      >
+        {% if upcoming_matches %} {% for match in upcoming_matches %}
+        <div class="card p-3 mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small"
+              >{{ match.created_at|date:"M d, H:i" }}</span
+            >
+            <span class="badge bg-secondary">Upcoming</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="d-flex align-items-center">
+              {% if match.team_a.logo %}
+              <img
+                src="{{ match.team_a.logo.url }}"
+                alt="{{ match.team_a.name }}"
+                class="rounded-circle me-2"
+                style="width: 30px; height: 30px; object-fit: cover"
+              />
+              {% else %}
+              <div
+                class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center"
+                style="width: 30px; height: 30px; font-size: 0.8rem"
+              >
+                A
+              </div>
+              {% endif %}
+              <h5 class="fw-bold m-0">{{ match.team_a.name }}</h5>
+            </div>
+            <span class="fw-bold text-muted small mx-2">VS</span>
+            <div class="d-flex align-items-center">
+              <h5 class="fw-bold m-0 me-2">{{ match.team_b.name }}</h5>
+              {% if match.team_b.logo %}
+              <img
+                src="{{ match.team_b.logo.url }}"
+                alt="{{ match.team_b.name }}"
+                class="rounded-circle"
+                style="width: 30px; height: 30px; object-fit: cover"
+              />
+              {% else %}
+              <div
+                class="rounded-circle bg-secondary d-flex align-items-center justify-content-center"
+                style="width: 30px; height: 30px; font-size: 0.8rem"
+              >
+                B
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="text-center mt-2 d-flex justify-content-center gap-2">
+            <a
+              href="{% url 'match_detail' match.id %}"
+              class="btn btn-sm btn-outline-light"
+              >Match Center</a
+            >
+            <a
+              href="{% url 'edit_match' match.id %}"
+              class="btn btn-sm btn-outline-warning"
+              ><i class="bi bi-pencil"></i> Edit</a
+            >
+            <a
+              href="{% url 'delete_match' match.id %}"
+              class="btn btn-sm btn-outline-danger"
+              onclick="return confirm('Delete this match?')"
+              ><i class="bi bi-trash"></i
+            ></a>
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <p class="text-muted">No upcoming matches.</p>
+        {% endif %}
+      </div>
+
+      <!-- Completed -->
+      <div
+        class="tab-pane fade"
+        id="pills-completed"
+        role="tabpanel"
+        aria-labelledby="pills-completed-tab"
+      >
+        {% if completed_matches %} {% for match in completed_matches %}
+        <div class="card p-3 mb-2 opacity-75">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Result</span>
+            <span class="badge bg-success">Completed</span>
+          </div>
+          <div class="d-flex justify-content-center align-items-center mt-2">
+            {% if match.team_a.logo %}
+            <img
+              src="{{ match.team_a.logo.url }}"
+              class="rounded-circle me-2"
+              style="width: 30px; height: 30px; object-fit: cover"
+            />
+            {% endif %}
+            <h5 class="m-0 fw-bold">{{ match.team_a.name }}</h5>
+            <span class="mx-2 text-muted small">vs</span>
+            <h5 class="m-0 fw-bold">{{ match.team_b.name }}</h5>
+            {% if match.team_b.logo %}
+            <img
+              src="{{ match.team_b.logo.url }}"
+              class="rounded-circle ms-2"
+              style="width: 30px; height: 30px; object-fit: cover"
+            />
+            {% endif %}
+          </div>
+          <p class="text-center text-neon-green fw-bold">
+            {% if match.winner %} {{ match.winner.name }} Won {% else %} Match
+            Drawn/Tied {% endif %}
+          </p>
+          <div class="text-center mt-2">
+            <a
+              href="{% url 'match_detail' match.id %}"
+              class="btn btn-sm btn-outline-light"
+              >Scorecard</a
+            >
+            <a
+              href="{% url 'delete_match' match.id %}"
+              class="btn btn-sm btn-outline-danger"
+              onclick="return confirm('Delete this match?')"
+              ><i class="bi bi-trash"></i
+            ></a>
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <p class="text-muted">No completed matches yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

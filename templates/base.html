@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hari Cricket App | IPL Style Scoring</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=7" />
+  </head>
+  <body class="bg-dark text-white">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-glass fixed-top">
+      <div class="container">
+        <a
+          class="navbar-brand fw-bold text-uppercase text-neon"
+          href="{% url 'dashboard' %}"
+        >
+          <img
+            src="{% static 'images/logo_placeholder.png' %}"
+            alt="Logo"
+            width="30"
+            height="30"
+            class="d-inline-block align-text-top me-2"
+            style="background: white; border-radius: 50%"
+          />
+          Hari Cricket
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            {# Changed ms-auto to me-auto to push content to right #}
+            <li class="nav-item">
+              <a class="nav-link active" href="{% url 'dashboard' %}"
+                >Dashboard</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'create_match' %}"
+                >Create Match</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'create_team' %}"
+                >Register Team</a
+              >
+            </li>
+          </ul>
+          <div class="d-flex align-items-center">
+            <!-- Theme Toggle -->
+            <button
+              class="btn btn-link text-white me-3 p-0"
+              id="theme-toggle"
+              style="text-decoration: none"
+            >
+              <span id="theme-icon" style="font-size: 1.2rem">☀️</span>
+            </button>
+
+            {% if user.is_authenticated %}
+            <div class="dropdown">
+              <a
+                class="nav-link dropdown-toggle text-white"
+                href="#"
+                role="button"
+                id="userDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <div class="d-flex align-items-center gap-2">
+                  {% if user.profile.profile_picture %}
+                  <img
+                    src="{{ user.profile.profile_picture.url }}"
+                    alt="Profile"
+                    width="30"
+                    height="30"
+                    class="rounded-circle object-fit-cover border border-secondary"
+                  />
+                  {% else %}
+                  <img
+                    src="{% static 'images/profile_placeholder.png' %}"
+                    alt="Profile"
+                    width="30"
+                    height="30"
+                    class="rounded-circle border border-secondary bg-white"
+                  />
+                  {% endif %}
+                  <span>
+                    {% if user.first_name %}{{ user.first_name }}{% else %}{{
+                    user.username }}{% endif %}
+                  </span>
+                </div>
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end bg-glass border-secondary"
+                aria-labelledby="userDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item text-white"
+                    href="{% url 'profile_settings' %}"
+                    >Profile Settings</a
+                  >
+                </li>
+                <li>
+                  <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item text-white">
+                      Logout
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline-neon btn-sm px-4"
+              >Login</a
+            >
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content mt-5 pt-5">
+      {% if messages %} {% for message in messages %}
+      <div
+        class="alert alert-{{ message.tags }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% block content %} {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-glass text-center">
+      <div class="container">
+        <span class="text-muted-light"
+          >© 2025 Hari Cricket App. Built for the Game.</span
+        >
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+      // Theme Toggle Logic
+      document.addEventListener("DOMContentLoaded", () => {
+        const toggleBtn = document.getElementById("theme-toggle");
+        const themeIcon = document.getElementById("theme-icon");
+        const htmlElement = document.documentElement;
+
+        // Check local storage
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        htmlElement.setAttribute("data-theme", savedTheme);
+        updateIcon(savedTheme);
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", () => {
+            const currentTheme = htmlElement.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+            htmlElement.setAttribute("data-theme", newTheme);
+            localStorage.setItem("theme", newTheme);
+            updateIcon(newTheme);
+          });
+        }
+
+        function updateIcon(theme) {
+          if (themeIcon) {
+            themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+          }
+          if (toggleBtn) {
+            // Since we are using bootstrap text classes, toggling them might be tricky if not consistent
+            // But in light mode, text-white is overridden to be dark in CSS, so we might not need to toggle classes manually
+            // EXCEPT the icon itself or button focus rings.
+            // The CSS override: [data-theme="light"] .text-white { color: #212529 !important; }
+            // This handles the text color flip automatically!
+          }
+        }
+      });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

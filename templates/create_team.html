@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 fade-in">
+        <div class="card p-5 border-neon">
+            <h2 class="text-neon text-center mb-4">Register New Team</h2>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label text-white">Team Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="mb-4">
+                     <label class="form-label text-white">Team Logo</label>
+                     {{ form.logo }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Create Team & Add Players</button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-light">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

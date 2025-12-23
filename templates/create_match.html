@@ -1,0 +1,66 @@
+{% extends 'base.html' %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 fade-in">
+    <div class="card p-5">
+      <h2 class="text-neon text-center mb-4">Create New Match</h2>
+
+      <form method="post">
+        {% csrf_token %} {% if form.non_field_errors %}
+        <div class="alert alert-danger fade-in">
+          {% for error in form.non_field_errors %}
+          <p class="mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label">Match Name</label>
+          {{ form.name }}
+          <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Team A (Host)</label>
+            {{ form.team_a }}
+            <div class="text-danger small mt-1">{{ form.team_a.errors }}</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Team B (Visitor)</label>
+            {{ form.team_b }}
+            <div class="text-danger small mt-1">{{ form.team_b.errors }}</div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Overs per Innings</label>
+          {{ form.overs }}
+          <div class="text-danger small mt-1">{{ form.overs.errors }}</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Live Stream Link (Optional)</label>
+          {{ form.live_stream_link }}
+          <div class="text-danger small mt-1">
+            {{ form.live_stream_link.errors }}
+          </div>
+          <div class="form-text text-muted">
+            Paste Embed URL (e.g. https://www.youtube.com/embed/...)
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+            Start Match Sequence
+          </button>
+          <a href="{% url 'dashboard' %}" class="btn btn-outline-light"
+            >Cancel</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
