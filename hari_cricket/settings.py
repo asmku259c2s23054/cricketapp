@@ -25,9 +25,9 @@ SECRET_KEY = 'django-insecure-uew#5t$=1#3v!t)igwl&ud1f)14l(y#)^2&p1cpu_ll)d!n)b-
 # SECURITY WARNING: don't run with debug turned on in production!
 
 
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ['Manikandan033.pythonanywhere.com']
+ALLOWED_HOSTS = ['Manikandan033.pythonanywhere.com', 'localhost', '127.0.0.1']
 
 
 
@@ -80,12 +80,8 @@ import os
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'cricket_db',  # Change this to your DB name
-        'USER': 'postgres',    # Change this to your username
-        'PASSWORD': 'password',# Change this to your password
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 

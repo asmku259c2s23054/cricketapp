@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Match, Player, Team, Scorecard, Over, Ball, UserProfile
 from django.db.models import Sum, Count, Max, Q
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login as auth_login
 from .forms import MatchForm, UserUpdateForm, ProfileUpdateForm
@@ -516,17 +517,25 @@ def match_detail(request, match_id):
 
 def signup(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            auth_login(request, user)
-            return redirect('dashboard')
-    else:
-        form = UserCreationForm()
-    
-    # Add styling
-    for field in form.fields.values():
-        field.widget.attrs['class'] = 'form-control bg-dark text-white border-secondary'
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        email = request.POST.get('email')
+        first_name = request.POST.get('first_name')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already exists')
+            return redirect('signup')
+
+        user = User.objects.create_user(username=username, email=email, password=password)
+        if first_name:
+            user.first_name = first_name
+            user.save()
+            
+        messages.success(request, 'Account created successfully! Please login.')
+        return redirect('login')
+
+    # 🔴 THIS LINE IS VERY IMPORTANT
+    return render(request, 'signup.html')
         
 @login_required
 def create_team(request):
